@@ -244,11 +244,15 @@ func VipsIsTypeSupportedSave(t ImageType) bool {
 }
 
 func vipsExifStringTag(image *C.VipsImage, tag string) string {
-	return vipsExifShort(C.GoString(C.vips_exif_tag(image, C.CString(tag))))
+	ctag := C.CString(tag)
+	defer C.free(unsafe.Pointer(ctag))
+	return vipsExifShort(C.GoString(C.vips_exif_tag(image, ctag)))
 }
 
 func vipsExifIntTag(image *C.VipsImage, tag string) int {
-	return int(C.vips_exif_tag_to_int(image, C.CString(tag)))
+	ctag := C.CString(tag)
+	defer C.free(unsafe.Pointer(ctag))
+	return int(C.vips_exif_tag_to_int(image, ctag))
 }
 
 func vipsExifOrientation(image *C.VipsImage) int {
@@ -397,7 +401,7 @@ func vipsColourspaceIsSupportedBuffer(buf []byte) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	C.g_object_unref(C.gpointer(image))
+	defer C.g_object_unref(C.gpointer(image))
 	return vipsColourspaceIsSupported(image), nil
 }
 
@@ -617,9 +621,8 @@ func vipsSmartCrop(image *C.VipsImage, width, height int) (*C.VipsImage, error) 
 	return buf, nil
 }
 
+// vipsTrim borrows the image; vipsExtract consumes it after a successful trim.
 func vipsTrim(image *C.VipsImage, background Color, threshold float64) (int, int, int, int, error) {
-	defer C.g_object_unref(C.gpointer(image))
-
 	top := C.int(0)
 	left := C.int(0)
 	width := C.int(0)

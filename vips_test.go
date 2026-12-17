@@ -219,6 +219,28 @@ func TestVipsMemory(t *testing.T) {
 	}
 }
 
+func TestBufferOwnershipWithoutCache(t *testing.T) {
+	// Cached operations can keep a prematurely released image alive.
+	VipsCacheSetMax(0)
+	defer VipsCacheSetMax(maxCacheSize)
+
+	buf := readFile("transparent.png")
+	supported, err := ColourspaceIsSupported(buf)
+	if err != nil || !supported {
+		t.Fatalf("ColourspaceIsSupported: got %v, %v", supported, err)
+	}
+	if VipsMajorVersion == 8 && VipsMinorVersion < 6 {
+		t.Skip("trim requires libvips 8.6")
+	}
+	out, err := NewImage(buf).Trim()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := assertSize(out, 250, 208); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestVipsExifShort(t *testing.T) {
 	tt := []struct {
 		input    string
