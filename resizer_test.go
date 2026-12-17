@@ -33,6 +33,37 @@ func TestResize(t *testing.T) {
 	Write("testdata/test_out.jpg", newImg)
 }
 
+func TestWebPEffort(t *testing.T) {
+	if !IsTypeSupportedSave(WEBP) {
+		t.Skip("WebP encoder unavailable")
+	}
+	buf, err := Read("testdata/test.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := Options{Type: WEBP, Width: 320}
+	defaultOutput, err := Resize(buf, o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, effort := range []int{-1, 0, 2, 4, 6, 7} {
+		o.WebPEffort = &effort
+		out, err := Resize(buf, o)
+		if effort < 0 || effort > 6 || (VipsMajorVersion == 8 && VipsMinorVersion < 12) {
+			if err == nil {
+				t.Errorf("expected an error for effort %d", effort)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("effort %d: %v", effort, err)
+		}
+		if bytes.Equal(out, defaultOutput) != (effort == 4) {
+			t.Errorf("unexpected comparison with default WebP output for effort %d", effort)
+		}
+	}
+}
+
 func TestResizeVerticalImage(t *testing.T) {
 	tests := []Options{
 		{Width: 800, Height: 600},

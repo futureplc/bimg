@@ -204,6 +204,7 @@ func saveImage(image *C.VipsImage, o Options) ([]byte, error) {
 		Lossless:       o.Lossless,
 		Palette:        o.Palette,
 		Speed:          o.Speed,
+		WebPEffort:     o.WebPEffort,
 	}
 	// Finally get the resultant buffer
 	return vipsSave(image, saveOptions)

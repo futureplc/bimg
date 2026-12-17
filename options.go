@@ -277,6 +277,10 @@ type Options struct {
 	// 0-9 for PNG encoding.
 	Speed int
 
+	// WebPEffort controls WebP compression effort from 0 (fastest) to 6
+	// (most effort). Nil uses the libvips default. Requires libvips 8.12+.
+	WebPEffort *int
+
 	// private fields
 	autoRotateOnly bool
 }

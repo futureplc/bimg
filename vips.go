@@ -46,6 +46,7 @@ type VipsMemoryInfo struct {
 // vipsSaveOptions represents the internal option used to talk with libvips.
 type vipsSaveOptions struct {
 	Speed          int
+	WebPEffort     *int
 	Quality        int
 	Compression    int
 	Type           ImageType
@@ -524,7 +525,17 @@ func vipsSave(image *C.VipsImage, o vipsSaveOptions) ([]byte, error) {
 	var ptr unsafe.Pointer
 	switch o.Type {
 	case WEBP:
-		saveErr = C.vips_webpsave_bridge(tmpImage, &ptr, &length, strip, quality, lossless)
+		effort := C.int(-1)
+		if o.WebPEffort != nil {
+			if *o.WebPEffort < 0 || *o.WebPEffort > 6 {
+				return nil, fmt.Errorf("WebPEffort must be between 0 and 6")
+			}
+			if VipsMajorVersion < 8 || (VipsMajorVersion == 8 && VipsMinorVersion < 12) {
+				return nil, fmt.Errorf("WebPEffort requires libvips 8.12 or later")
+			}
+			effort = C.int(*o.WebPEffort)
+		}
+		saveErr = C.vips_webpsave_bridge(tmpImage, &ptr, &length, strip, quality, lossless, effort)
 	case PNG:
 		saveErr = C.vips_pngsave_bridge(tmpImage, &ptr, &length, strip, C.int(o.Compression), quality, interlace, palette, speed)
 	case TIFF:
