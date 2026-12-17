@@ -437,12 +437,12 @@ vips_heifsave_bridge(VipsImage *in, void **buf, size_t *len, int strip, int qual
 
 int vips_jxlsave_bridge(VipsImage *in, void **buf, size_t *len, int strip, int quality, int lossless) {
 #if (VIPS_MAJOR_VERSION > 8 || (VIPS_MAJOR_VERSION == 8 && VIPS_MINOR_VERSION >= 11))
-    return vips_jxlsave_buffer(in, buf, len,
-    	"strip", INT_TO_GBOOLEAN(strip),
-    	"Q", quality,
-        "lossless", INT_TO_GBOOLEAN(lossless),
-        NULL
-    );
+	return vips_jxlsave_buffer(in, buf, len,
+		"strip", INT_TO_GBOOLEAN(strip),
+		"Q", quality,
+		"lossless", INT_TO_GBOOLEAN(lossless),
+		NULL
+	);
 #else
 	return 0;
 #endif
